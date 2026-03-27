@@ -65,6 +65,18 @@
     white-space: nowrap;
   }
 
+  .UserList__collaborator--readonly {
+    cursor: default;
+
+    .Avatar {
+      cursor: default;
+
+      &:active {
+        transform: none;
+      }
+    }
+  }
+
   .UserList__collaborator--avatar-only {
     position: relative;
     display: flex;

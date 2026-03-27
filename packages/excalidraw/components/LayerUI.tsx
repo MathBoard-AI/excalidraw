@@ -17,8 +17,6 @@ import { showSelectedShapeActions } from "@mathboard-ai/element";
 
 import { ShapeCache } from "@mathboard-ai/element";
 
-import type { NonDeletedExcalidrawElement } from "@mathboard-ai/element/types";
-
 import { actionToggleStats } from "../actions";
 import { trackEvent } from "../analytics";
 import { isHandToolActive } from "../appState";
@@ -67,6 +65,7 @@ import { LaserPointerButton } from "./LaserPointerButton";
 import "./LayerUI.scss";
 import "./Toolbar.scss";
 
+import type { NonDeletedExcalidrawElement } from "@mathboard-ai/element/types";
 import type { ActionManager } from "../actions/manager";
 
 import type { Language } from "../i18n";
@@ -410,10 +409,7 @@ const LayerUI = ({
             )}
           >
             {appState.collaborators.size > 0 && (
-              <UserList
-                collaborators={appState.collaborators}
-                userToFollow={appState.userToFollow?.socketId || null}
-              />
+              <UserList collaborators={appState.collaborators} />
             )}
             {renderTopRightUI?.(device.editor.isMobile, appState)}
             {!appState.viewModeEnabled &&

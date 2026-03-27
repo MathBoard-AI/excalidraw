@@ -178,11 +178,13 @@ export const exportToCanvas = async (
     exportPadding = DEFAULT_EXPORT_PADDING,
     viewBackgroundColor,
     exportingFrame,
+    renderGrid = false,
   }: {
     exportBackground: boolean;
     exportPadding?: number;
     viewBackgroundColor: string;
     exportingFrame?: ExcalidrawFrameLikeElement | null;
+    renderGrid?: boolean;
   },
   createCanvas: (
     width: number,
@@ -262,7 +264,7 @@ export const exportToCanvas = async (
     renderConfig: {
       canvasBackgroundColor: viewBackgroundColor,
       imageCache,
-      renderGrid: false,
+      renderGrid,
       isExporting: true,
       // empty disables embeddable rendering
       embedsValidationStatus: new Map(),

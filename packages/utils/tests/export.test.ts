@@ -6,9 +6,14 @@ import { vi } from "vitest";
 import * as utils from "../src";
 
 const exportToSvgSpy = vi.spyOn(mockedSceneExportUtils, "exportToSvg");
+const exportToCanvasSpy = vi.spyOn(mockedSceneExportUtils, "exportToCanvas");
 
 describe("exportToCanvas", async () => {
   const EXPORT_PADDING = 10;
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
 
   it("with default arguments", async () => {
     const canvas = await utils.exportToCanvas({
@@ -27,6 +32,22 @@ describe("exportToCanvas", async () => {
 
     expect(canvas.width).toBe(200);
     expect(canvas.height).toBe(200);
+  });
+
+  it("forwards renderGrid to the scene export helper", async () => {
+    await utils.exportToCanvas({
+      ...diagramFactory({ elementOverrides: { width: 100, height: 100 } }),
+      renderGrid: true,
+    });
+
+    expect(exportToCanvasSpy).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.any(Object),
+      expect.any(Object),
+      expect.objectContaining({ renderGrid: true }),
+      expect.any(Function),
+      expect.any(Function),
+    );
   });
 });
 

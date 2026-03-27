@@ -4,8 +4,6 @@ import React, { useLayoutEffect } from "react";
 
 import { supportsResizeObserver, isShallowEqual } from "@mathboard-ai/common";
 
-import type { MarkRequired } from "@mathboard-ai/common/utility-types";
-
 import { t } from "../i18n";
 
 import { useExcalidrawActionManager } from "./App";
@@ -16,6 +14,7 @@ import { Tooltip } from "./Tooltip";
 
 import "./UserList.scss";
 
+import type { MarkRequired } from "@mathboard-ai/common/utility-types";
 import type { ActionManager } from "../actions/manager";
 import type { Collaborator, SocketId } from "../types";
 
@@ -23,7 +22,6 @@ export type GoToCollaboratorComponentProps = {
   socketId: SocketId;
   collaborator: Collaborator;
   withName: boolean;
-  isBeingFollowed: boolean;
 };
 
 /** collaborator user id or socket id (fallback) */
@@ -53,20 +51,17 @@ const renderCollaborator = ({
   socketId,
   withName = false,
   shouldWrapWithTooltip = false,
-  isBeingFollowed,
 }: {
   actionManager: ActionManager;
   collaborator: Collaborator;
   socketId: SocketId;
   withName?: boolean;
   shouldWrapWithTooltip?: boolean;
-  isBeingFollowed: boolean;
 }) => {
   const data: GoToCollaboratorComponentProps = {
     socketId,
     collaborator,
     withName,
-    isBeingFollowed,
   };
   const avatarJSX = actionManager.renderAction("goToCollaborator", data);
 
@@ -96,7 +91,6 @@ type UserListProps = {
   className?: string;
   mobile?: boolean;
   collaborators: Map<SocketId, UserListUserObject>;
-  userToFollow: SocketId | null;
 };
 
 const collaboratorComparatorKeys = [
@@ -110,7 +104,7 @@ const collaboratorComparatorKeys = [
 ] as const;
 
 export const UserList = React.memo(
-  ({ className, mobile, collaborators, userToFollow }: UserListProps) => {
+  ({ className, mobile, collaborators }: UserListProps) => {
     const actionManager = useExcalidrawActionManager();
 
     const uniqueCollaboratorsMap = new Map<
@@ -180,7 +174,6 @@ export const UserList = React.memo(
         collaborator,
         socketId: collaborator.socketId,
         shouldWrapWithTooltip: true,
-        isBeingFollowed: collaborator.socketId === userToFollow,
       }),
     );
 
@@ -192,7 +185,6 @@ export const UserList = React.memo(
             collaborator,
             socketId: collaborator.socketId,
             shouldWrapWithTooltip: true,
-            isBeingFollowed: collaborator.socketId === userToFollow,
           }),
         )}
       </div>
@@ -232,19 +224,14 @@ export const UserList = React.memo(
                   >
                     {/* The list checks for `Children.count()`, hence defensively returning empty list */}
                     {filteredCollaborators.length > 0
-                      ? [
-                          <div className="hint">{t("userList.hint.text")}</div>,
-                          filteredCollaborators.map((collaborator) =>
-                            renderCollaborator({
-                              actionManager,
-                              collaborator,
-                              socketId: collaborator.socketId,
-                              withName: true,
-                              isBeingFollowed:
-                                collaborator.socketId === userToFollow,
-                            }),
-                          ),
-                        ]
+                      ? filteredCollaborators.map((collaborator) =>
+                          renderCollaborator({
+                            actionManager,
+                            collaborator,
+                            socketId: collaborator.socketId,
+                            withName: true,
+                          }),
+                        )
                       : []}
                   </ScrollableList>
                   <Popover.Arrow
@@ -267,8 +254,7 @@ export const UserList = React.memo(
     if (
       prev.collaborators.size !== next.collaborators.size ||
       prev.mobile !== next.mobile ||
-      prev.className !== next.className ||
-      prev.userToFollow !== next.userToFollow
+      prev.className !== next.className
     ) {
       return false;
     }

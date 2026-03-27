@@ -28,6 +28,7 @@ type ExportOpts = {
   files: BinaryFiles | null;
   maxWidthOrHeight?: number;
   exportingFrame?: ExcalidrawFrameLikeElement | null;
+  renderGrid?: boolean;
   getDimensions?: (
     width: number,
     height: number,
@@ -42,6 +43,7 @@ export const exportToCanvas = ({
   getDimensions,
   exportPadding,
   exportingFrame,
+  renderGrid,
 }: ExportOpts & {
   exportPadding?: number;
 }) => {
@@ -56,7 +58,7 @@ export const exportToCanvas = ({
     restoredElements,
     { ...restoredAppState, offsetTop: 0, offsetLeft: 0, width: 0, height: 0 },
     files || {},
-    { exportBackground, exportPadding, viewBackgroundColor, exportingFrame },
+    { exportBackground, exportPadding, viewBackgroundColor, exportingFrame, renderGrid },
     (width: number, height: number) => {
       const canvas = document.createElement("canvas");
 
